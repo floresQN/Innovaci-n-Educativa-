@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulacro – Innovación Educativa (UNESCO, 100 preguntas)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: url('fondoo.png') no-repeat center center fixed;
+            background-size: cover;
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 30px 35px;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 26px;
+            color: #1a5276;
+            border-bottom: 3px solid #1a5276;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 16px;
+            font-weight: 400;
+            color: #546e7a;
+        }
+        .progress-bar {
+            background: #e3e9f2;
+            border-radius: 40px;
+            height: 8px;
+            width: 100%;
+            margin: 10px 0 20px 0;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #1a5276;
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 14px;
+            background: #f8faff;
+            padding: 12px 18px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            border: 1px solid #dde3ea;
+        }
+        .stats span {
+            font-weight: 600;
+        }
+        .stats .aciertos { color: #1b5e20; }
+        .stats .fallos { color: #b71c1c; }
+        .stats .porcentaje { color: #1a5276; }
+        .question-header {
+            font-size: 14px;
+            color: #37474f;
+            background: #d4e6f1;
+            padding: 8px 16px;
+            border-radius: 30px;
+            display: inline-block;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+        .question-text {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: 500;
+            color: #0d1b2a;
+            margin-bottom: 24px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .option {
+            background: #f9fbfd;
+            border: 2px solid #dde3ea;
+            border-radius: 16px;
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .option:hover {
+            background: #eef3fc;
+            border-color: #90a4ae;
+        }
+        .option.selected {
+            border-color: #1a5276;
+            background: #d4e6f1;
+            box-shadow: 0 0 0 2px rgba(26, 82, 118, 0.2);
+        }
+        .option.correct {
+            border-color: #1b5e20;
+            background: #e8f5e9;
+        }
+        .option.wrong {
+            border-color: #b71c1c;
+            background: #ffebee;
+        }
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        .option .letter {
+            font-weight: 700;
+            color: #1a5276;
+            background: #d4e6f1;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+        .option.selected .letter {
+            background: #1a5276;
+            color: white;
+        }
+        .feedback {
+            padding: 16px 20px;
+            border-radius: 16px;
+            margin: 16px 0 20px 0;
+            font-weight: 500;
+            display: none;
+        }
+        .feedback.acierto {
+            display: block;
+            background: #e8f5e9;
+            border-left: 6px solid #1b5e20;
+            color: #1b5e20;
+        }
+        .feedback.fallo {
+            display: block;
+            background: #ffebee;
+            border-left: 6px solid #b71c1c;
+            color: #b71c1c;
+        }
+        .feedback .correct-answer {
+            font-weight: 400;
+            margin-top: 6px;
+            color: #1b5e20;
+        }
+        .nav-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+        .btn {
+            background: white;
+            border: 2px solid #dde3ea;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-primary {
+            background: #1a5276;
+            border-color: #1a5276;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #154360;
+            transform: scale(1.02);
+        }
+        .btn-primary:disabled {
+            background: #90a4ae;
+            border-color: #90a4ae;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-outline {
+            background: transparent;
+            border-color: #90a4ae;
+        }
+        .btn-outline:hover {
+            background: #eef2f7;
+        }
+        .btn-success {
+            background: #1b5e20;
+            border-color: #1b5e20;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #144d18;
+        }
+        .btn-danger {
+            background: #b71c1c;
+            border-color: #b71c1c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #8f1414;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        .result-summary {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+        .result-summary h2 {
+            font-size: 28px;
+            color: #1a5276;
+            margin-bottom: 16px;
+        }
+        .result-summary .big-number {
+            font-size: 56px;
+            font-weight: 700;
+        }
+        .result-summary .big-number.aciertos {
+            color: #1b5e20;
+        }
+        .result-summary .big-number.fallos {
+            color: #b71c1c;
+        }
+        .result-summary .detail {
+            font-size: 18px;
+            color: #37474f;
+            margin: 8px 0;
+        }
+        .copyright {
+            text-align: center;
+            font-size: 13px;
+            color: #78909c;
+            margin-top: 30px;
+            border-top: 1px solid #dde3ea;
+            padding-top: 16px;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 20px; }
+            .question-text { font-size: 17px; }
+            .option { font-size: 14px; padding: 12px 16px; }
+            .nav-buttons { flex-direction: column; align-items: stretch; }
+            .btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container" id="app">
+    <h1>
+        📘 FQN
+        <small>Innovación Educativa · UNESCO · 100 preguntas</small>
+    </h1>
+
+    <div class="stats">
+        <span>📌 <span id="currentIndexDisplay">1</span>/<span id="totalPreguntas">100</span></span>
+        <span>✅ Aciertos: <span class="aciertos" id="aciertosCount">0</span></span>
+        <span>❌ Fallos: <span class="fallos" id="fallosCount">0</span></span>
+        <span>🎯 % acierto: <span class="porcentaje" id="porcentajeAcierto">0%</span></span>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div id="questionArea">
+        <div class="question-header" id="questionCap">Unidad</div>
+        <div class="question-text" id="questionText">Pregunta</div>
+        <div class="options" id="optionsContainer"></div>
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="result-summary" id="resultSummary">
+        <h2>🎉 ¡Examen finalizado!</h2>
+        <div class="detail">Total preguntas: <strong>100</strong></div>
+        <div class="detail">✅ Aciertos: <span class="big-number aciertos" id="finalAciertos">0</span></div>
+        <div class="detail">❌ Fallos: <span class="big-number fallos" id="finalFallos">0</span></div>
+        <div class="detail">📊 Porcentaje de acierto: <strong id="finalPorcentaje">0%</strong></div>
+        <button class="btn btn-primary" style="margin-top: 20px;" onclick="reiniciarExamen()">🔄 Repetir examen</button>
+    </div>
+
+    <div class="nav-buttons" id="navButtons">
+        <div>
+            <button class="btn btn-outline" id="prevBtn" onclick="cambiarPregunta(-1)">◀ Anterior</button>
+            <button class="btn btn-outline" id="nextBtn" onclick="cambiarPregunta(1)">Siguiente ▶</button>
+        </div>
+        <div>
+            <button class="btn btn-success" id="checkBtn" onclick="comprobarRespuesta()">✔ Comprobar</button>
+            <button class="btn btn-danger" onclick="reiniciarExamen()">🔄 Reiniciar</button>
+        </div>
+    </div>
+
+    <div class="copyright">
+        Preguntas basadas en "Innovación Educativa" · UNESCO Lima / Representación en Perú (2016)
+    </div>
+</div>
+
+<script>
+    // ============ 100 PREGUNTAS (texto original, sin modificar) ============
+    const preguntas = [
+        // UNIDAD 1 (1-20)
+        {num:1, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según la UNESCO (2014), ¿cómo se define la innovación educativa?", opciones:["a) Un proceso espontáneo de mejora continua sin planificación previa","b) Un acto deliberado y planificado de solución de problemas que apunta a lograr mayor calidad en los aprendizajes","c) La incorporación de tecnología digital en las aulas escolares","d) Un conjunto de reformas impuestas desde la política educativa nacional"], respuesta:"b"},
+        {num:2, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según la Lectura 1 de la Unidad 1, ¿en qué momento histórico la innovación se convierte en una preocupación central de la educación?", opciones:["a) En la primera mitad del siglo XIX","b) A principios del siglo XX","c) En la segunda mitad del siglo XX","d) A comienzos del siglo XXI"], respuesta:"c"},
+        {num:3, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"¿De qué campo proviene originalmente el concepto de 'innovación' antes de ser incorporado a la educación?", opciones:["a) Del campo de la psicología y la neurociencia","b) Del mundo de la administración y la empresa","c) Del ámbito de la filosofía y la ética","d) Del campo de la medicina y la salud"], respuesta:"b"},
+        {num:4, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según el texto, ¿qué significa que la innovación se convierta en una 'cultura' y no en una 'moda'?", opciones:["a) Que se adopten las últimas tecnologías disponibles en el mercado","b) Que se repliquen modelos exitosos de otros países","c) Que se tenga una actitud crítica permanente enmarcada en principios, evitando el cambio por el cambio","d) Que la innovación sea impulsada exclusivamente por las autoridades educativas"], respuesta:"c"},
+        {num:5, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"La innovación, según la Lectura 1 de la Unidad 1, está fundamentada sobre:", opciones:["a) La tecnología y la conectividad digital","b) El aprendizaje, en cuanto este se encuentra ligado a la acción transformadora del mundo","c) Los recursos económicos disponibles en la institución","d) La competitividad entre centros educativos"], respuesta:"b"},
+        {num:6, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"¿Cuál de las siguientes afirmaciones describe correctamente una característica de la innovación según el texto?", opciones:["a) Es el resultado de decisiones individuales del docente sin necesidad de trabajo grupal","b) Es la resultante de un proceso grupal mediado por el debate, el diálogo y la negociación de posiciones","c) Surge espontáneamente sin necesidad de planificación ni organización","d) Solo puede darse en instituciones educativas con recursos tecnológicos avanzados"], respuesta:"b"},
+        {num:7, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según la Lectura 1 de la Unidad 1, la innovación produce en las instituciones educativas:", opciones:["a) Rigidez organizativa y mayor control jerárquico","b) Sistemas más individualistas y menos participativos","c) Flexibilización y dinamismo para dar respuesta a los cambios, construyendo sistemas más participativos","d) Una mayor dependencia de las normativas externas"], respuesta:"c"},
+        {num:8, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"¿Qué se entiende por 'autopoiesis' en el contexto del texto, según Maturana y Varela (1994)?", opciones:["a) La capacidad de una institución para financiarse sin apoyo del Estado","b) La organización de lo vivo; la capacidad de un sistema de reorganizarse a sí mismo","c) El proceso de evaluación interna de los docentes","d) La autonomía curricular de los centros educativos"], respuesta:"b"},
+        {num:9, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según el texto, la innovación, vista como resultado de un proceso social, implica la construcción de:", opciones:["a) Nuevos edificios y recursos materiales para las escuelas","b) Sujetos sociales e históricos capaces de realizarla con un sentido crítico","c) Rankings de instituciones educativas según su rendimiento","d) Bases de datos de experiencias innovadoras internacionales"], respuesta:"b"},
+        {num:10, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"El enfoque de derechos humanos aplicado a la calidad de la educación (OREALC/UNESCO, 2007) relaciona la calidad educativa con:", opciones:["a) Los resultados en pruebas estandarizadas nacionales e internacionales","b) La eficacia y eficiencia del sistema educativo medidas en indicadores cuantitativos","c) La igualdad, equidad, relevancia, pertinencia, contextualización territorial e interculturalidad","d) El número de docentes titulados y centros educativos equipados con tecnología"], respuesta:"c"},
+        {num:11, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"¿En qué década llegó el término 'innovación' al campo de la educación según la Lectura 2 de la Unidad 1?", opciones:["a) En los años 50","b) En los años 60","c) En los años 70","d) En los años 80"], respuesta:"b"},
+        {num:12, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"En los años 70 y 80, ¿con qué se vinculó el movimiento innovador en educación según el texto?", opciones:["a) Con la introducción de las TIC en las aulas","b) Con la descentralización y autonomía de los centros educativos","c) Con el protagonismo de los docentes y su participación en los cambios educativos","d) Con la evaluación estandarizada del rendimiento estudiantil"], respuesta:"c"},
+        {num:13, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Las Reformas Educativas de los años 90 promovieron innovaciones asociadas principalmente a:", opciones:["a) El uso de internet y las redes sociales en el aula","b) Modelos de descentralización y autonomía de los centros educativos","c) La formación inicial universitaria del profesorado","d) La incorporación de la educación ambiental en el currículo"], respuesta:"b"},
+        {num:14, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según el texto, ¿cuál es la diferencia fundamental entre 'innovación' e 'inventar'?", opciones:["a) Innovar es crear algo completamente nuevo; inventar es mejorar lo existente","b) Innovar significa mudar o alterar cosas introduciendo novedades; inventar significa hallar algo nuevo o desconocido","c) Innovar requiere recursos tecnológicos; inventar no los necesita","d) No existe diferencia: ambos términos son sinónimos en el texto"], respuesta:"b"},
+        {num:15, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"La innovación educativa, según el texto, se diferencia de una simple mejora porque:", opciones:["a) Requiere más presupuesto económico que una mejora","b) Afecta únicamente a los métodos de evaluación","c) Constituye una transformación y ruptura con los esquemas y la cultura vigentes en las escuelas","d) Solo puede ser promovida por las autoridades educativas nacionales"], respuesta:"c"},
+        {num:16, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según el texto, ¿ampliar las horas de aprendizaje o introducir computadoras en la escuela es considerado una innovación educativa?", opciones:["a) Sí, siempre que se haga de forma planificada y con recursos suficientes","b) No, porque son mejoras importantes pero no transforman el enfoque de la educación ni el rol docente","c) Sí, porque implica un cambio en la gestión institucional","d) Solo si va acompañado de capacitación docente previa"], respuesta:"b"},
+        {num:17, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"En síntesis, según la Unidad 1, la innovación constituye:", opciones:["a) La adquisición de nuevos materiales didácticos por parte del centro escolar","b) Un cambio que incide en algún aspecto estructural de la educación para mejorar su calidad","c) La sustitución de docentes con poca experiencia por profesionales más cualificados","d) La implementación de un nuevo reglamento interno de la institución"], respuesta:"b"},
+        {num:18, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"¿En qué niveles puede ocurrir la innovación educativa, según el texto?", opciones:["a) Solo a nivel de sistema escolar nacional","b) Solo a nivel de aula","c) A nivel de aula, de institución educativa y de sistema escolar","d) Únicamente a nivel de política educativa del Ministerio"], respuesta:"c"},
+        {num:19, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Según la Lectura 2 de la Unidad 1, la innovación educativa y la calidad de la educación:", opciones:["a) Son conceptos contradictorios que no pueden coexistir","b) Están muy relacionadas entre sí","c) Son independientes: la una no influye en la otra","d) Solo se relacionan en los sistemas educativos desarrollados"], respuesta:"b"},
+        {num:20, cap:"Unidad 1 – Calidad, innovación y mejora", pregunta:"Las modalidades de investigación-acción, autoevaluación, sistematización y reflexión sobre las prácticas pedagógicas son valoradas como:", opciones:["a) Herramientas exclusivas de los investigadores académicos universitarios","b) Estrategias secundarias que complementan la innovación tecnológica","c) Estrategias esenciales para alimentar y sostener las innovaciones educativas y como herramientas de formación profesional","d) Actividades administrativas propias de la gestión directiva de los centros"], respuesta:"c"},
+        // UNIDAD 2 (21-40)
+        {num:21, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según la Lectura 1 de la Unidad 2, los factores que dificultan el cambio pueden ser de tipo:", opciones:["a) Económico, tecnológico y político","b) Personal, conductual y cultural","c) Curricular, administrativo y normativo","d) Histórico, geográfico y demográfico"], respuesta:"b"},
+        {num:22, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"¿Cómo se denominan las estructuras de pensamiento que condicionan formas de pensar y actuar, y que operan sobre las personas sin que estas lo perciban?", opciones:["a) Paradigmas educativos","b) Modelos mentales","c) Sesgos cognitivos","d) Hábitos institucionales"], respuesta:"b"},
+        {num:23, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, ¿dónde residen los modelos mentales que pueden obstaculizar el cambio?", opciones:["a) En los documentos oficiales del sistema educativo","b) En las estructuras físicas de los centros escolares","c) En los prejuicios raciales, de género, religiosos, culturales y en las creencias sobre la educación","d) En las políticas curriculares establecidas por el Estado"], respuesta:"c"},
+        {num:24, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según la Lectura 1 de la Unidad 2, ¿cuál es el primer paso para poder modificar los modelos mentales que obstaculizan el cambio?", opciones:["a) Buscar apoyo externo de expertos en innovación educativa","b) Identificarlos, observarlos y reconocer cómo están actuando sobre uno","c) Esperar que el sistema educativo proporcione la formación necesaria","d) Ignorarlos y actuar directamente según las nuevas propuestas"], respuesta:"b"},
+        {num:25, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, toda innovación supone entrar en el terreno de lo desconocido, lo que implica:", opciones:["a) Certeza absoluta sobre los resultados que se obtendrán","b) La eliminación de cualquier tipo de conflicto entre los docentes","c) Ciertas dosis de riesgo, incertidumbre, contradicciones y conflictos","d) La supresión de las rutinas establecidas en la institución"], respuesta:"c"},
+        {num:26, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Para afrontar el desequilibrio inicial que produce el cambio, el texto señala que es importante:", opciones:["a) Evitar cualquier error durante el proceso de innovación","b) Aplicar el mismo modelo innovador que funciona en otras instituciones","c) Que exista un clima de confianza y apoyo que permita asumir riesgos sin censurar los errores","d) Reducir el número de participantes implicados en el proceso"], respuesta:"c"},
+        {num:27, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"¿Por qué la innovación es considerada un proceso siempre inconcluso, según la Lectura 2 de la Unidad 2?", opciones:["a) Porque los recursos siempre son insuficientes para completarla","b) Porque debe someterse a una revisión crítica constante para no caer en la rutina","c) Porque depende de decisiones políticas que pueden cambiar en cualquier momento","d) Porque los docentes no tienen la formación suficiente para concluirla"], respuesta:"b"},
+        {num:28, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Desde la Pedagogía Popular se ha legitimado el papel del:", opciones:["a) Director como líder único del proceso innovador","b) Inspector educativo como supervisor de las innovaciones","c) Docente investigador que observa, aprende y genera conocimientos desde su propia práctica","d) Especialista externo como impulsor de los cambios institucionales"], respuesta:"c"},
+        {num:29, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según la Lectura 2 de la Unidad 2, las instituciones innovadoras se diferencian de las tradicionales en que:", opciones:["a) Tienen más recursos económicos para implementar cambios","b) No ven las prescripciones externas como una camisa de fuerza que limita su creatividad","c) Están exentas de cumplir las normativas y prescripciones de las autoridades educativas","d) Son centros exclusivamente privados con autonomía total"], respuesta:"b"},
+        {num:30, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, ¿qué indica el grado en que una institución se adapta y recrea la normativa externa?", opciones:["a) Su nivel de acatamiento a las directrices del Ministerio de Educación","b) El grado de creatividad, autonomía y madurez de la institución","c) El número de proyectos innovadores presentados a concursos externos","d) La antigüedad del equipo directivo y docente de la institución"], respuesta:"b"},
+        {num:31, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según Blase (2002), ¿qué se entiende por 'micropolítica' en las instituciones educativas?", opciones:["a) Las decisiones sobre el presupuesto de pequeños proyectos educativos","b) El uso del poder formal e informal por individuos y grupos para alcanzar sus metas en las organizaciones","c) Las políticas educativas diseñadas para escuelas pequeñas o rurales","d) Los acuerdos informales entre docentes sobre la gestión del aula"], respuesta:"b"},
+        {num:32, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto de Blase (2002), ¿cuál es la idea principal sobre las escuelas vistas como organizaciones?", opciones:["a) Las escuelas son organizaciones puramente académicas sin carácter político","b) Las escuelas son sistemas políticos en los que el poder es una característica organizativa fundamental","c) Las escuelas son organizaciones neutrales donde el poder no tiene influencia","d) Las escuelas son únicamente espacios de transmisión de conocimientos académicos"], respuesta:"b"},
+        {num:33, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según la Lectura 3 de la Unidad 2, ¿qué tiende a ocurrir con la interacción micropolítica durante los períodos de cambio?", opciones:["a) Disminuye porque los actores se centran en los objetivos comunes","b) Se mantiene igual que en los períodos de estabilidad","c) Desaparece porque el cambio genera consenso entre los participantes","d) Se intensifica y se vuelve más visible en los ámbitos formales e informales de la vida escolar"], respuesta:"d"},
+        {num:34, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"La 'fuerza del status quo' en las instituciones educativas tiende a:", opciones:["a) Impulsar los procesos de cambio e innovación","b) Descartar casi automáticamente las posibilidades de cambio","c) Favorecer la participación democrática en la toma de decisiones","d) Promover la autonomía y creatividad de los docentes"], respuesta:"b"},
+        {num:35, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"En las organizaciones tradicionales, según Blase (2002), el cambio suele ser:", opciones:["a) Una iniciativa colectiva surgida desde los docentes","b) El resultado de una negociación democrática entre todos los actores","c) Una imposición jerárquica de arriba abajo","d) Un proceso gradual y voluntario de transformación cultural"], respuesta:"c"},
+        {num:36, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, Blase y Blase (1994) encontraron que el 'liderazgo facilitador' contribuye a:", opciones:["a) Centralizar la toma de decisiones en la figura del director","b) Reducir la participación docente en la gestión institucional","c) Desarrollar estructuras democráticas, fomentar la autonomía, la innovación y la aceptación de riesgos","d) Mantener el orden y la estabilidad sin promover cambios significativos"], respuesta:"c"},
+        {num:37, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según estudios citados en el texto, ¿qué factores están vinculados a la reestructuración exitosa de los centros?", opciones:["a) La reducción del número de alumnos por aula y el aumento del presupuesto","b) La participación política de los docentes en la toma de decisiones, la autonomía del aula y la reflexión crítica sobre el currículo","c) La sustitución de los docentes más antiguos por docentes jóvenes","d) La incorporación de tecnología de última generación en todas las aulas"], respuesta:"b"},
+        {num:38, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, ¿qué tipo de apoyo favorece la implementación exitosa de la reestructuración escolar según Smyle y Crowson (1993)?", opciones:["a) El apoyo financiero exclusivamente a través de fondos externos","b) El apoyo oficial para la formación de docentes y directores en procesos colaborativos","c) El apoyo de empresas privadas para la dotación de equipos tecnológicos","d) El apoyo de organizaciones internacionales para diseñar el currículo"], respuesta:"b"},
+        {num:39, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"¿Cuáles son los tres tipos de factores que impiden o facilitan el cambio en las instituciones educativas, según la Unidad 2?", opciones:["a) Factores económicos, políticos y ambientales","b) Factores personales, institucionales y sociales","c) Factores curriculares, didácticos y evaluativos","d) Factores históricos, culturales y tecnológicos"], respuesta:"b"},
+        {num:40, cap:"Unidad 2 – Factores que favorecen u obstaculizan la innovación", pregunta:"Según el texto, ¿por qué es difícil cambiar a nivel personal?", opciones:["a) Porque los cambios siempre requieren recursos económicos que no están disponibles","b) Porque las creencias y modelos mentales formados desde temprano operan sobre la persona condicionándola sin que ella lo perciba","c) Porque el sistema educativo penaliza a quienes intentan cambiar sus prácticas","d) Porque los directivos escolares siempre se oponen a los cambios propuestos por los docentes"], respuesta:"b"},
+        // UNIDAD 3 (41-60)
+        {num:41, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el Proyecto Educativo Nacional al 2021 del Consejo Nacional de Educación del Perú, ¿cuántos objetivos estratégicos se formularon?", opciones:["a) Cuatro objetivos estratégicos","b) Cinco objetivos estratégicos","c) Seis objetivos estratégicos","d) Ocho objetivos estratégicos"], respuesta:"c"},
+        {num:42, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"¿Cuál es el segundo objetivo estratégico del Proyecto Educativo Nacional al 2021, en el que el texto pone especial atención?", opciones:["a) Maestros bien preparados que ejercen profesionalmente la docencia","b) Estudiantes e instituciones que logran aprendizajes pertinentes y de calidad","c) Oportunidades y resultados educativos de igual calidad para todos","d) Una gestión descentralizada, democrática, que logra resultados y es financiada con equidad"], respuesta:"b"},
+        {num:43, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según Blanco (2005), ¿cuál es uno de los aspectos centrales de la capacidad innovadora de un centro educativo?", opciones:["a) El número de proyectos de innovación presentados a nivel nacional","b) El volumen de recursos tecnológicos disponibles en la institución","c) La disposición del centro para conectar con las necesidades e intereses de familias, docentes y estudiantes","d) La antigüedad y experiencia del equipo directivo"], respuesta:"c"},
+        {num:44, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Lo más habitual es que la innovación educativa sea el resultado de:", opciones:["a) Una ruptura total y abrupta con todo lo establecido anteriormente","b) Un proceso acumulativo de sucesivos cambios que se van promoviendo","c) Decisiones unilaterales del director del centro educativo","d) La implementación de modelos importados de otros países sin adaptación"], respuesta:"b"},
+        {num:45, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, ¿qué significa etimológicamente el término 'innovar' (del latín innovare)?", opciones:["a) Hallar o descubrir una cosa completamente nueva o desconocida","b) Destruir lo anterior para construir algo totalmente diferente","c) Mudar o alterar las cosas, introduciendo novedades","d) Repetir y perfeccionar lo que ya existe"], respuesta:"c"},
+        {num:46, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"La innovación, según el texto, implica la alteración del sentido de las prácticas educacionales y la 'conciencia utópica' que mencionó:", opciones:["a) Michael Fullan","b) Paulo Freire","c) Peter Drucker","d) Philippe Perrenoud"], respuesta:"b"},
+        {num:47, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, la metáfora que mejor describe la innovación educativa es:", opciones:["a) Ejecutar una composición de música clásica siguiendo al director sin salirse del libreto","b) Construir un edificio siguiendo estrictamente los planos del arquitecto","c) Tocar una pieza de jazz, creando y corriendo los límites a medida que se va tocando","d) Seguir una receta de cocina paso a paso sin improvisación"], respuesta:"c"},
+        {num:48, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, la innovación significa pasar del lenguaje de los 'actores' al de los 'autores'. ¿Qué distingue a un 'autor' del cambio educativo?", opciones:["a) Que implementa fielmente los programas diseñados por los expertos","b) Que crea, define su papel y es causa de un cambio o acción","c) Que ejecuta un papel previamente definido por las autoridades","d) Que aplica metodologías probadas en otros contextos educativos"], respuesta:"b"},
+        {num:49, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"El compromiso y la voluntad de los docentes son imprescindibles para la innovación porque:", opciones:["a) Sin ellos no se puede acceder a los recursos financieros necesarios","b) Son los únicos autorizados por ley para implementar cambios curriculares","c) Sin ellos no es posible transformar las creencias, concepciones y prácticas educativas","d) Son quienes tienen el mayor poder político dentro de la institución"], respuesta:"c"},
+        {num:50, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Para llevar a cabo la innovación, ¿qué se recomienda hacer antes de implementar cambios en la institución, según el texto?", opciones:["a) Consultar exclusivamente con los directivos y autoridades educativas","b) Identificar y comprender las representaciones de cada actor involucrado y negociar significados","c) Contratar consultores externos especializados en innovación educativa","d) Aplicar directamente el modelo innovador sin perder tiempo en debates previos"], respuesta:"b"},
+        {num:51, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según la señal de identidad número 5 de las escuelas innovadoras, ¿qué se afirma sobre la innovación?", opciones:["a) Que es fundamentalmente un producto que puede evaluarse al final del proceso","b) Que es tanto un proceso y una actitud que debe someterse a revisión crítica constante","c) Que debe ser dirigida exclusivamente por el equipo directivo","d) Que se logra únicamente mediante la aplicación de tecnología en el aula"], respuesta:"b"},
+        {num:52, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Una de las señas de identidad de las escuelas innovadoras es la apertura al intercambio con otros docentes. Esto se debe a que:", opciones:["a) Los docentes que comparten sus prácticas reciben compensaciones económicas","b) El intercambio es obligatorio según la normativa vigente","c) En la medida que un grupo de docentes puede explicitar su trabajo y enriquecerlo con otros, aumenta su capacidad innovadora","d) Las autoridades educativas evalúan positivamente a los centros que intercambian experiencias"], respuesta:"c"},
+        {num:53, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"El modelo tradicional de organizar los sistemas educativos en torno a escuelas aisladas es considerado por el texto como:", opciones:["a) El más adecuado para garantizar la autonomía pedagógica de cada centro","b) El más eficiente para lograr resultados académicos de calidad","c) No el más adecuado para los nuevos escenarios y exigencias de la educación actual","d) El más apropiado en contextos con escasos recursos tecnológicos"], respuesta:"c"},
+        {num:54, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"El trabajo colaborativo entre docentes implica, según el texto:", opciones:["a) Que un docente líder dirige al resto del grupo sin posibilidad de cuestionamiento","b) Un nivel de igualdad en la relación y una complementariedad de enfoques, opiniones y puntos de vista","c) Que todos los docentes realicen exactamente las mismas actividades en el aula","d) La eliminación de las diferencias de opinión mediante el consenso forzado"], respuesta:"b"},
+        {num:55, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"El clima favorable al surgimiento de nuevas ideas en las escuelas innovadoras presupone:", opciones:["a) La ausencia de conflictos y diferencias entre los miembros de la institución","b) La existencia de múltiples puntos de vista donde el pensamiento divergente juega un papel clave","c) El acuerdo unánime de todos los docentes sobre los objetivos educativos","d) La presencia de un único líder que define la dirección de la innovación"], respuesta:"b"},
+        {num:56, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Los cambios promovidos a través de las innovaciones pueden considerarse como un aprendizaje porque:", opciones:["a) Implican la adquisición de nuevas tecnologías y recursos materiales","b) Modifican las estructuras previas creando un nuevo orden y significado, igual que el aprendizaje","c) Requieren la formación académica formal de los docentes en universidades","d) Solo se consolidan cuando son evaluados positivamente por organismos externos"], respuesta:"b"},
+        {num:57, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, ¿por qué los docentes suelen trabajar de forma aislada?", opciones:["a) Porque la normativa educativa les impide compartir sus prácticas con colegas","b) Porque tienen miedo de compartir sus prácticas con otros colegas y frecuentemente hablan de problemas pero no de sus prácticas","c) Porque el horario escolar no les permite tiempo para el intercambio","d) Porque los directivos desalientan el trabajo colaborativo entre docentes"], respuesta:"b"},
+        {num:58, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"La innovación tiene un carácter 'sistémico' porque:", opciones:["a) Requiere de un sistema informático para ser gestionada","b) Solo puede darse de manera simultánea en todo el sistema educativo nacional","c) Introducir cambios en algún componente tiene repercusiones más o menos inmediatas en los demás componentes","d) Depende exclusivamente del sistema de evaluación externa del rendimiento estudiantil"], respuesta:"c"},
+        {num:59, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, un estudio sobre innovaciones en América Latina comprobó que:", opciones:["a) Las innovaciones implican generalmente cambios en un solo área o componente concreto","b) Difícilmente las innovaciones implican cambios en un área concreta; la mayoría involucra cambios en diferentes aspectos de la práctica educativa","c) Las innovaciones más exitosas son las que se centran exclusivamente en el currículo formal","d) La mayoría de las innovaciones en América Latina fracasan por falta de financiamiento"], respuesta:"b"},
+        {num:60, cap:"Unidad 3 – Características de las escuelas que innovan", pregunta:"Según el texto, la capacidad de innovar en las instituciones educativas puede diferenciarse de otras al:", opciones:["a) Obtener los mejores puntajes en las pruebas estandarizadas nacionales","b) Tener mayor número de alumnos matriculados","c) Ser reconocidas por sus propuestas innovadoras que constituyen sus señas de identidad","d) Disponer de las instalaciones más modernas y equipadas del distrito"], respuesta:"c"},
+        // UNIDAD 4 (61-75)
+        {num:61, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"¿Por qué la innovación educativa es considerada un proceso que 'nunca está totalmente acabado'?", opciones:["a) Porque los docentes nunca tienen suficiente formación para completarla","b) Porque siempre faltan recursos económicos para finalizarla","c) Porque la escuela es un sistema vivo y cambiante que requiere revisión constante","d) Porque las autoridades educativas siempre introducen nuevos cambios normativos"], respuesta:"c"},
+        {num:62, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"¿Cómo se entiende la innovación en el ciclo del Proceso de Desarrollo y Consolidación de la Innovación?", opciones:["a) Como un proceso lineal con un punto de inicio y un final claramente definidos","b) Como un proceso en espiral, en el que cada fase está íntimamente relacionada con la anterior y la siguiente","c) Como un conjunto de etapas independientes que pueden realizarse en cualquier orden","d) Como un proceso descendente de arriba abajo, desde la política nacional al aula"], respuesta:"b"},
+        {num:63, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"¿Cuál es la pregunta central de la Fase 1 (Intencionalidad) del ciclo de innovación?", opciones:["a) ¿Con qué recursos contamos para implementar el cambio?","b) ¿Cómo vamos a implementar el cambio requerido?","c) ¿Qué se quiere transformar y por qué?","d) ¿Cómo resultó el proceso y qué aprendimos?"], respuesta:"c"},
+        {num:64, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"La Fase 1 del ciclo de innovación (Intencionalidad) define:", opciones:["a) Los recursos materiales necesarios para ejecutar el proyecto","b) El horizonte hacia el cual llegar y lo que la comunidad educativa quiere transformar","c) Los indicadores de evaluación del proceso innovador","d) Las estrategias didácticas que se utilizarán en el aula"], respuesta:"b"},
+        {num:65, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"En la Fase 2 (Planificación) del ciclo de innovación, una acción clave es:", opciones:["a) Implementar directamente los cambios sin análisis previo","b) Identificar a los promotores, participantes, expertos o beneficiarios de la experiencia innovadora","c) Evaluar los resultados finales del proceso","d) Sistematizar y difundir la experiencia con otras escuelas"], respuesta:"b"},
+        {num:66, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"La Fase 3 del ciclo de innovación se denomina 'Identificación de recursos'. ¿Qué tipo de recursos se identifican en esta fase?", opciones:["a) Solo recursos económicos y financieros","b) Únicamente los recursos humanos disponibles","c) Recursos materiales, humanos, tecnológicos e infraestructura disponibles y los que se requieren","d) Solo los recursos tecnológicos y digitales del centro"], respuesta:"c"},
+        {num:67, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"¿Qué factor es fundamental en la Fase 4 (Implementación y desarrollo) del ciclo de innovación?", opciones:["a) La rigidez en la aplicación del plan previsto sin admitir modificaciones","b) La supervisión constante de las autoridades educativas externas","c) La flexibilidad para tomar en consideración los imprevistos","d) La contratación de consultores externos para guiar la implementación"], respuesta:"c"},
+        {num:68, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"La Fase 4 del ciclo de innovación (Implementación y desarrollo) consiste en:", opciones:["a) Evaluar los resultados del proceso e identificar lecciones aprendidas","b) Poner en práctica la planificación, registrar las acciones emprendidas, los resultados y hacer los ajustes necesarios","c) Difundir la experiencia con otras escuelas de la red educativa","d) Identificar los recursos disponibles para el proyecto innovador"], respuesta:"b"},
+        {num:69, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"En la Fase 5 (Evaluación y balance), ¿qué tipo de registros pueden resultar útiles para la posterior sistematización?", opciones:["a) Únicamente los resultados de las pruebas estandarizadas de los estudiantes","b) Solo los informes de gestión del director del centro","c) Diarios, bitácoras y otros registros del proceso","d) Exclusivamente los informes financieros del proyecto"], respuesta:"c"},
+        {num:70, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"La Fase 6 del ciclo de innovación (Sistematización) se caracteriza por:", opciones:["a) Ser el primer paso del proceso antes de la planificación","b) Un proceso de construcción colectiva del conocimiento en el que se registra el proceso y se comparte con otras escuelas y la comunidad","c) La evaluación individual del desempeño de cada docente participante","d) La adquisición de nuevos recursos para continuar el proceso en el siguiente ciclo"], respuesta:"b"},
+        {num:71, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"¿Cuál es la pregunta central de la Fase 5 (Evaluación y balance) del ciclo de innovación?", opciones:["a) ¿Con qué contamos para llevar a cabo el cambio?","b) ¿Cómo lo vamos a hacer?","c) ¿Qué se quiere transformar y por qué?","d) ¿Cómo resultó todo el proceso y qué lecciones se aprendieron?"], respuesta:"d"},
+        {num:72, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"En la Fase 5 (Evaluación y balance), ¿qué tipos de indicadores se pueden utilizar según el texto?", opciones:["a) Solo indicadores cuantitativos de rendimiento estudiantil","b) Indicadores de resultados, de procesos y de estrategias","c) Únicamente indicadores financieros del presupuesto ejecutado","d) Solo indicadores de satisfacción de las familias"], respuesta:"b"},
+        {num:73, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"La acción clave de la Fase 6 (Sistematización) es:", opciones:["a) La definición de nuevos objetivos para el próximo ciclo de innovación","b) La adquisición de tecnología para el siguiente proyecto","c) La redefinición de la experiencia y el liderazgo de los actores","d) La evaluación sumativa del rendimiento académico de los estudiantes"], respuesta:"c"},
+        {num:74, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"Según la Fase 2 (Planificación), además de identificar actores, es importante:", opciones:["a) Definir el presupuesto final del proyecto","b) Establecer indicadores para monitorear y evaluar la experiencia innovadora","c) Comprar los materiales tecnológicos necesarios","d) Comunicar el proyecto a las autoridades educativas regionales"], respuesta:"b"},
+        {num:75, cap:"Unidad 4 – El proceso de la innovación educativa", pregunta:"En la Fase 1 (Intencionalidad), una pregunta clave que deben hacerse los miembros de la comunidad educativa es:", opciones:["a) ¿Cuánto presupuesto necesitamos para implementar el cambio?","b) ¿Qué tecnología debemos adquirir para mejorar la enseñanza?","c) ¿Comparten los miembros de la comunidad educativa una misma visión pedagógica?","d) ¿Qué resultados han obtenido otras escuelas con proyectos similares?"], respuesta:"c"},
+        // CASO PRÁCTICO (76-90)
+        {num:76, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿En qué país se desarrolló el proyecto de innovación 'El agua, asunto vital para todos'?", opciones:["a) Perú","b) Ecuador","c) Colombia","d) México"], respuesta:"c"},
+        {num:77, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿En qué institución se llevó a cabo el proyecto de innovación sobre el agua?", opciones:["a) Universidad Nacional de Colombia","b) Escuela Los Soches","c) Instituto de Estudios en Comunicación y Cultura IECO","d) COLCIENCIAS"], respuesta:"b"},
+        {num:78, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿Cuál fue el objetivo central del proyecto 'El agua, asunto vital para todos'?", opciones:["a) Instalar un sistema de acueducto en la vereda Los Soches","b) Crear conciencia en la comunidad sobre el desarrollo de la vida y generar un compromiso con el uso racional de los recursos","c) Mejorar los resultados académicos de los estudiantes en ciencias naturales","d) Construir una infraestructura escolar moderna con recursos de COLCIENCIAS"], respuesta:"b"},
+        {num:79, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿Cuál era el principal problema ambiental que motivó la incorporación del agua como eje del currículo en la Escuela Los Soches?", opciones:["a) La escasez de agua durante los meses de sequía","b) Las inundaciones periódicas que afectaban a la comunidad","c) Los habitantes consumían agua de baja calidad de quebradas contaminadas al no existir acueducto","d) La sobreexplotación de acuíferos subterráneos por empresas mineras"], respuesta:"c"},
+        {num:80, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"El método de investigación utilizado por las profesoras en el proyecto fue:", opciones:["a) La investigación experimental con grupos de control","b) La investigación-acción participativa","c) El estudio de casos comparativos","d) La investigación bibliográfica y documental"], respuesta:"b"},
+        {num:81, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿Cuál es el nombre del proyecto pedagógico que articula el trabajo escolar de la Escuela Los Soches y que surgió como propuesta conjunta de la zona?", opciones:["a) Proyecto Agua y Vida","b) Red de Maestros Investigadores","c) Carnaval Soloriental","d) Proyecto Interdisciplinar Ambiental"], respuesta:"c"},
+        {num:82, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"En el proyecto, el tema del agua fue trabajado desde el saber de:", opciones:["a) Los investigadores académicos de la Universidad Nacional","b) Los estudiantes y padres de familia de la comunidad","c) Los especialistas de COLCIENCIAS y el DAMA","d) Los funcionarios del Ministerio de Educación de Colombia"], respuesta:"b"},
+        {num:83, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"Las preguntas del 'banco de preguntas' elaborado en el proyecto se ubicaban en tres temáticas. ¿Cuáles eran?", opciones:["a) El agua y la historia, el agua y la economía, el agua y la política","b) El agua relacionada con la salud, el agua relacionada con las creencias religiosas, el agua y otros fenómenos","c) El agua potable, el agua contaminada, el agua subterránea","d) El agua en la vereda, el agua en la ciudad, el agua en el mundo"], respuesta:"b"},
+        {num:84, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"El trabajo pedagógico con el banco de preguntas reveló que en los imaginarios de los niños existía un marcado:", opciones:["a) Conocimiento científico sistemático sobre el ciclo del agua","b) Desinterés total por el tema ambiental","c) Saber mágico-religioso sobre el agua","d) Dominio técnico sobre el tratamiento del agua potable"], respuesta:"c"},
+        {num:85, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿Qué dilema pedagógico surgió en el proyecto respecto al conocimiento que la escuela debía generar?", opciones:["a) Si debía enseñar en español o en lengua indígena","b) Si debía mantener el saber local mágico-religioso de los niños o posibilitar el conocimiento científico sobre el agua","c) Si debía enfocarse en la educación primaria o incluir también educación de adultos","d) Si debía priorizar el currículo nacional o el proyecto ambiental local"], respuesta:"b"},
+        {num:86, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"¿Qué áreas curriculares se intentaron integrar en el trabajo por proyectos de aula en el año 2002?", opciones:["a) Matemáticas, informática, física y química","b) Historia, geografía, economía y filosofía","c) Castellano, ciencias naturales, ciencias sociales y educación artística","d) Educación física, música, artes plásticas y teatro"], respuesta:"c"},
+        {num:87, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"El proyecto 'El agua, asunto vital para todos' ejemplifica la señal de cambio relacionada con:", opciones:["a) La mejora de la infraestructura física del centro escolar","b) La adquisición de nuevas tecnologías para el aula","c) La ruptura con la sectorización del conocimiento por áreas y el protagonismo del saber de la comunidad","d) La aplicación estricta de los lineamientos curriculares nacionales"], respuesta:"c"},
+        {num:88, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"Según el balance de la innovación del proyecto, ¿qué dificultades pedagógicas se detectaron?", opciones:["a) Falta de materiales didácticos y recursos económicos suficientes","b) Resistencia de los padres de familia a participar en el proyecto","c) Inquietudes y dudas sobre cómo vincular los temas del currículo con la temática del agua y necesidad de profundizar en contenidos científicos específicos","d) Oposición de las autoridades educativas locales al proyecto"], respuesta:"c"},
+        {num:89, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"El proyecto de la Escuela Los Soches corresponde a cuál de las siguientes señas de identidad de las escuelas innovadoras:", opciones:["a) Escasa conexión con las necesidades de la comunidad","b) Trabajo aislado de cada docente sin coordinación entre pares","c) Proceso constante de búsqueda e indagación articulado con la comunidad y su contexto real","d) Aplicación de un modelo innovador importado de otro país sin adaptación"], respuesta:"c"},
+        {num:90, cap:"Caso práctico: El agua, asunto vital para todos", pregunta:"La propuesta pedagógica del proyecto integró el currículo con la realidad local mediante:", opciones:["a) La instalación de laboratorios científicos de última tecnología","b) La articulación de áreas curriculares en torno al Carnaval Soloriental y la problemática del agua de la vereda","c) La contratación de especialistas externos para dictar clases magistrales","d) La reproducción de modelos pedagógicos internacionales sobre educación ambiental"], respuesta:"b"},
+        // GENERALES Y SÍNTESIS (91-100)
+        {num:91, cap:"Generales y síntesis", pregunta:"Según el texto, ¿cuál es el papel de los docentes en relación con la innovación educativa?", opciones:["a) Ejecutar fielmente los programas diseñados por los expertos curriculares","b) Aplicar las reformas que impone la política educativa nacional","c) Actores del cambio educativo cuya institución es su territorio y motor","d) Supervisar que los estudiantes cumplan con el currículo establecido"], respuesta:"c"},
+        {num:92, cap:"Generales y síntesis", pregunta:"Según la presentación del libro, ¿qué condición es fundamental para la calidad y la equidad de los sistemas educativos?", opciones:["a) El nivel de inversión económica del Estado en infraestructura escolar","b) La calidad y el compromiso de las y los docentes","c) La modernización tecnológica de todas las instituciones educativas","d) La cantidad de reformas educativas implementadas en la última década"], respuesta:"b"},
+        {num:93, cap:"Generales y síntesis", pregunta:"¿Cuál es el objetivo general del material 'Innovación Educativa' según el texto?", opciones:["a) Capacitar a los docentes en el uso de tecnologías de la información y la comunicación","b) Que el docente comprenda las dinámicas que permiten que una institución se oriente hacia la innovación","c) Proporcionar a los docentes un manual de procedimientos para elaborar proyectos educativos","d) Ofrecer estrategias para mejorar los resultados en las pruebas PISA"], respuesta:"b"},
+        {num:94, cap:"Generales y síntesis", pregunta:"Según el texto, ¿cuántos fascículos componen la serie 'Herramientas de apoyo para el trabajo docente' de la UNESCO Lima?", opciones:["a) Dos fascículos","b) Cuatro fascículos","c) Tres fascículos","d) Cinco fascículos"], respuesta:"c"},
+        {num:95, cap:"Generales y síntesis", pregunta:"¿En el marco de qué convenio fueron elaborados los textos de la serie 'Herramientas de apoyo para el trabajo docente'?", opciones:["a) El convenio entre el Ministerio de Educación del Perú y la UNESCO","b) El Convenio de Cooperación Interinstitucional con Fundación Telefónica","c) El convenio entre OREALC/UNESCO y el Banco Mundial","d) El acuerdo de cooperación entre UNESCO y COLCIENCIAS"], respuesta:"b"},
+        {num:96, cap:"Generales y síntesis", pregunta:"Según el texto, la preparación de los docentes implica el desarrollo de capacidades para:", opciones:["a) Aplicar el currículo oficial sin ninguna modificación","b) Evaluar el rendimiento académico de los estudiantes con mayor rigor","c) Promover el cambio y la innovación en las escuelas, alineando las políticas educativas con las necesidades de los contextos escolares","d) Gestionar eficientemente los recursos económicos de la institución"], respuesta:"c"},
+        {num:97, cap:"Generales y síntesis", pregunta:"Las actividades que propone el material (reflexión, aplicación y autoevaluación) buscan principalmente:", opciones:["a) Preparar a los docentes para superar evaluaciones de desempeño nacionales","b) Identificar las señales de cambio y los avances innovadores que las instituciones realizan en el campo pedagógico","c) Proporcionar técnicas memorísticas para retener el contenido teórico del texto","d) Certificar a los docentes como expertos en innovación educativa"], respuesta:"b"},
+        {num:98, cap:"Generales y síntesis", pregunta:"¿Qué señales de cambio se mencionan en la tabla de autoevaluación de la Unidad 1?", opciones:["a) Resultados académicos, uso de tecnología, formación docente y gestión financiera","b) Compromiso con el cambio por parte de los docentes, participación de otros actores, creatividad, autonomía institucional","c) Número de proyectos presentados, premios obtenidos, reconocimientos externos e inversión realizada","d) Puntajes en pruebas PISA, índices de deserción, tasas de graduación y cobertura escolar"], respuesta:"b"},
+        {num:99, cap:"Generales y síntesis", pregunta:"¿Qué tipo de pensamiento juega un papel clave en el clima favorable para la innovación, según la Unidad 3?", opciones:["a) El pensamiento convergente que busca la única respuesta correcta","b) El pensamiento crítico orientado únicamente a identificar fallas del sistema","c) El pensamiento divergente que valora la diversidad como algo que enriquece","d) El pensamiento instrumental centrado en la eficiencia y los resultados"], respuesta:"c"},
+        {num:100, cap:"Generales y síntesis", pregunta:"Según el texto, ¿cuál es la condición para que las actividades del material sean más efectivas?", opciones:["a) Que sean realizadas individualmente por cada docente para garantizar la reflexión personal","b) Que sean implementadas solo por los directivos de la institución educativa","c) Que sea altamente recomendable realizarlas en conjunto con otros docentes de la institución o red educativa, así como con directivos","d) Que se realicen en sesiones de formación oficial organizadas por el Ministerio de Educación"], respuesta:"c"}
+    ];
+
+    // ============ LÓGICA DEL SIMULACRO ============
+    let currentIndex = 0;
+    let respuestasUsuario = new Array(preguntas.length).fill(null);
+    let aciertos = 0;
+    let fallos = 0;
+    let examinado = false;
+
+    const total = preguntas.length;
+    document.getElementById('totalPreguntas').textContent = total;
+
+    function renderPregunta() {
+        const p = preguntas[currentIndex];
+        document.getElementById('questionCap').textContent = p.cap;
+        document.getElementById('questionText').textContent = `${p.num}. ${p.pregunta}`;
+        document.getElementById('currentIndexDisplay').textContent = currentIndex + 1;
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+        const letras = ['a', 'b', 'c', 'd'];
+        p.opciones.forEach((texto, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.dataset.index = idx;
+            div.dataset.letra = letras[idx];
+            div.innerHTML = `<span class="letter">${letras[idx]}</span><span>${texto}</span>`;
+            div.addEventListener('click', () => seleccionarOpcion(idx));
+            container.appendChild(div);
+        });
+
+        const seleccion = respuestasUsuario[currentIndex];
+        if (seleccion) {
+            const opciones = container.querySelectorAll('.option');
+            opciones.forEach(el => {
+                if (el.dataset.letra === seleccion) {
+                    el.classList.add('selected');
+                }
+            });
+        }
+
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+        examinado = false;
+
+        document.querySelectorAll('.option').forEach(el => el.classList.remove('disabled', 'correct', 'wrong'));
+
+        document.getElementById('checkBtn').disabled = false;
+        document.getElementById('checkBtn').textContent = '✔ Comprobar';
+
+        document.getElementById('progressFill').style.width = ((currentIndex + 1) / total * 100) + '%';
+        actualizarEstadisticas();
+        document.getElementById('questionArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function seleccionarOpcion(idx) {
+        if (examinado) return;
+        const container = document.getElementById('optionsContainer');
+        const opciones = container.querySelectorAll('.option');
+        opciones.forEach(el => el.classList.remove('selected'));
+        opciones[idx].classList.add('selected');
+        const letra = opciones[idx].dataset.letra;
+        respuestasUsuario[currentIndex] = letra;
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.style.display = 'none';
+    }
+
+    function comprobarRespuesta() {
+        if (examinado) return;
+        const seleccion = respuestasUsuario[currentIndex];
+        if (!seleccion) {
+            alert('Por favor, selecciona una opción antes de comprobar.');
+            return;
+        }
+        const p = preguntas[currentIndex];
+        const correcta = p.respuesta;
+        const esAcierto = (seleccion === correcta);
+
+        const container = document.getElementById('optionsContainer');
+        const opciones = container.querySelectorAll('.option');
+        opciones.forEach(el => {
+            el.classList.add('disabled');
+            const letra = el.dataset.letra;
+            if (letra === correcta) el.classList.add('correct');
+            if (letra === seleccion && !esAcierto) el.classList.add('wrong');
+        });
+
+        const feedback = document.getElementById('feedback');
+        feedback.style.display = 'block';
+        if (esAcierto) {
+            feedback.className = 'feedback acierto';
+            feedback.innerHTML = '✅ ¡Correcto!';
+            aciertos++;
+        } else {
+            feedback.className = 'feedback fallo';
+            feedback.innerHTML = `❌ Incorrecto. La respuesta correcta es: <strong>${correcta}</strong>`;
+            fallos++;
+        }
+
+        examinado = true;
+        document.getElementById('checkBtn').disabled = true;
+        document.getElementById('checkBtn').textContent = '✔ Ya comprobado';
+        actualizarEstadisticas();
+
+        if (currentIndex === total - 1) {
+            setTimeout(mostrarResultados, 600);
+        }
+    }
+
+    function cambiarPregunta(delta) {
+        const nuevo = currentIndex + delta;
+        if (nuevo < 0 || nuevo >= total) return;
+        currentIndex = nuevo;
+        renderPregunta();
+    }
+
+    function actualizarEstadisticas() {
+        document.getElementById('aciertosCount').textContent = aciertos;
+        document.getElementById('fallosCount').textContent = fallos;
+        const totalResp = aciertos + fallos;
+        const porcentaje = totalResp > 0 ? Math.round((aciertos / totalResp) * 100) : 0;
+        document.getElementById('porcentajeAcierto').textContent = porcentaje + '%';
+    }
+
+    function mostrarResultados() {
+        document.getElementById('questionArea').style.display = 'none';
+        document.getElementById('navButtons').style.display = 'none';
+        document.getElementById('resultSummary').style.display = 'block';
+        document.getElementById('finalAciertos').textContent = aciertos;
+        document.getElementById('finalFallos').textContent = fallos;
+        const totalResp = aciertos + fallos;
+        const porcentaje = totalResp > 0 ? Math.round((aciertos / totalResp) * 100) : 0;
+        document.getElementById('finalPorcentaje').textContent = porcentaje + '%';
+        document.getElementById('progressFill').style.width = '100%';
+    }
+
+    function reiniciarExamen() {
+        currentIndex = 0;
+        respuestasUsuario = new Array(total).fill(null);
+        aciertos = 0;
+        fallos = 0;
+        examinado = false;
+        document.getElementById('questionArea').style.display = 'block';
+        document.getElementById('navButtons').style.display = 'flex';
+        document.getElementById('resultSummary').style.display = 'none';
+        renderPregunta();
+    }
+
+    // Inicializar
+    renderPregunta();
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' && currentIndex > 0) cambiarPregunta(-1);
+        if (e.key === 'ArrowRight' && currentIndex < total - 1) cambiarPregunta(1);
+        if (e.key === 'Enter') comprobarRespuesta();
+    });
+</script>
+</body>
+</html>
